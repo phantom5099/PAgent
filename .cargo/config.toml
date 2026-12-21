@@ -1,0 +1,3 @@
+# Windows MSVC 默认使用随 Rust 工具链分发的 rust-lld，显著降低全量与增量链接耗时
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"

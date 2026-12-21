@@ -1,0 +1,13 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+too-many-lines-threshold = 100
+
+disallowed-methods = [
+    { path = "std::env::args", reason = "panics on non-UTF-8 OS arguments; use std::env::args_os instead" },
+    { path = "std::env::var", reason = "only crates/pagent/src/config.rs may read environment variables" },
+    { path = "std::env::var_os", reason = "only crates/pagent/src/config.rs may read environment variables" },
+    { path = "std::env::vars", reason = "only crates/pagent/src/config.rs may read environment variables" },
+    { path = "std::env::vars_os", reason = "only crates/pagent/src/config.rs may read environment variables" },
+]

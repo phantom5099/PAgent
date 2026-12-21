@@ -1,0 +1,136 @@
+[workspace]
+members = [
+    "crates/pagent",
+    "crates/app-server",
+    "crates/session",
+    "crates/llm",
+    "crates/context",
+    "crates/turn-loop",
+    "crates/agent",
+    "crates/process-sandbox",
+    "crates/sandbox",
+    "crates/approval",
+    "crates/tool",
+    "crates/hook",
+    "crates/checkpoint",
+    "crates/tools-fs",
+    "crates/tools-shell",
+    "crates/tools-ask-user",
+    "crates/tools-todo",
+    "crates/tools-web",
+    "crates/tools-browser",
+    "crates/skill",
+    "crates/mcp",
+    "crates/subagent",
+    "crates/transcription",
+    "crates/scheduler",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[workspace.dependencies]
+pagent = { path = "crates/pagent" }
+session = { path = "crates/session" }
+llm = { path = "crates/llm" }
+context = { path = "crates/context" }
+turn-loop = { path = "crates/turn-loop" }
+agent = { path = "crates/agent" }
+process-sandbox = { path = "crates/process-sandbox" }
+sandbox = { path = "crates/sandbox" }
+approval = { path = "crates/approval" }
+tool = { path = "crates/tool" }
+hook = { path = "crates/hook" }
+checkpoint = { path = "crates/checkpoint" }
+tools-fs = { path = "crates/tools-fs" }
+tools-shell = { path = "crates/tools-shell" }
+tools-ask-user = { path = "crates/tools-ask-user" }
+tools-todo = { path = "crates/tools-todo" }
+tools-web = { path = "crates/tools-web" }
+tools-browser = { path = "crates/tools-browser" }
+skill = { path = "crates/skill" }
+mcp = { path = "crates/mcp" }
+subagent = { path = "crates/subagent" }
+transcription = { path = "crates/transcription" }
+scheduler = { path = "crates/scheduler" }
+
+axum = "0.8"
+base64 = "0.22"
+eventsource-stream = "0.2"
+futures-util = "0.3"
+indexmap = "2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+win-text-sys = "0.0.2"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Environment",
+    "Win32_System_JobObjects",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+yaml_serde = "0.10"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+dead_code = "deny"
+unreachable_pub = "deny"
+unnameable_types = "deny"
+missing_docs = "deny"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+mod_module_files = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+wildcard_enum_match_arm = "deny"
+undocumented_unsafe_blocks = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+let_underscore_must_use = "deny"
+print_stdout = "deny"
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+redundant_clone = "deny"
+needless_pass_by_value = "deny"
+indexing_slicing = "deny"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
