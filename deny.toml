@@ -39,7 +39,6 @@ deny = [
     { crate = "tools-fs", wrappers = ["pagent"] },
     { crate = "tools-shell", wrappers = ["pagent"] },
     { crate = "tools-ask-user", wrappers = ["pagent"] },
-    { crate = "tools-todo", wrappers = ["pagent"] },
     { crate = "tools-web", wrappers = ["pagent"] },
     { crate = "tools-browser", wrappers = ["pagent"] },
     { crate = "skill", wrappers = ["pagent"] },

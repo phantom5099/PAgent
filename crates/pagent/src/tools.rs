@@ -6,14 +6,12 @@ use std::{path::Path, sync::Arc};
 
 use agent::WeakSessionHub;
 use mcp::{McpManager, register_mcp_tools};
-use session::SessionReader;
 use skill::{SkillRegistry, register_skill_tools};
 use subagent::register_subagent_tools;
 use tool::ToolRegistry;
 use tools_browser::register_browser_tools;
 use tools_fs::register_fs_tools;
 use tools_shell::register_shell_tools;
-use tools_todo::register_todo_tools;
 use tools_web::{WebConfig, register_web_tools};
 
 use crate::config::read_env_value;
@@ -22,7 +20,6 @@ pub(crate) fn assemble_tools(
     data_dir: &Path,
     web: &WebConfig,
     hub: WeakSessionHub,
-    reader: SessionReader,
     skills: Arc<SkillRegistry>,
     mcp: Arc<McpManager>,
 ) -> ToolRegistry {
@@ -35,6 +32,5 @@ pub(crate) fn assemble_tools(
     register_skill_tools(&mut builder, skills);
     register_subagent_tools(&mut builder, hub.clone());
     ask_user::register(&mut builder, hub);
-    register_todo_tools(&mut builder, reader);
     builder.build()
 }

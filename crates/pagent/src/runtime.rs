@@ -204,7 +204,6 @@ fn assemble_runtime_inner(
             data_dir,
             app_config.web(),
             weak_hub,
-            sessions.clone(),
             Arc::clone(&skills),
             Arc::clone(&mcp),
         );
