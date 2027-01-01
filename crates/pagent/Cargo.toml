@@ -24,7 +24,6 @@ tools-ask-user.workspace = true
 tools-browser.workspace = true
 tools-fs.workspace = true
 tools-shell.workspace = true
-tools-todo.workspace = true
 tools-web.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

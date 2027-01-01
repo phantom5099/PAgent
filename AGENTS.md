@@ -12,8 +12,8 @@
 
 1. **零公共 crate**：全仓禁止任何 `protocol` / `common` / `utils` / `helpers` / `misc` / `shared` / `infra` / `ext` 共享包或杂物文件；共享机械能力直接用外部库（如 `tempfile`）。
 2. **类型跟拥有者走**：领域类型归隐藏该设计决策的 crate；被多方依赖的内核库必须满足“可独立发布”（不认识任何调用方，只含自身类型）。
-3. **对外 wire 序列化只在 `crates/app-server`**：22 个业务 crate 与 `crates/pagent` SDK 均零 HTTP 入站框架、零 `axum`/`schemars`、零对外 wire `Serialize`；HTTP `*Request` / `*Response` 私有写在 `crates/app-server/src/routes/<feature>.rs` 内，不建通用 `dto/` 汇总包；`ApiError` 通过穷举匹配映射领域错误（无 `_ =>`）。
-4. **虚拟工作区双宿主在上、22 个垂直切片在下**：根 `Cargo.toml` 为纯 virtual workspace（无根 `src/`）。顶层由 `crates/pagent`（包名 `pagent`：宿主配置、观测、唯一业务组合根与进程内 Rust SDK）与 `crates/app-server`（包名 `pagent-app-server`：唯一二进制 `pagent`、回环监听/单守护租约与横向 HTTP/SSE 协议边界，工作区依赖仅限 `pagent`）组成；下方 22 个纯垂直能力/领域 crate 零 `std::env::var*`、零 HTTP，平级能力 crate 在 `Cargo.toml` 物理零互引。
+3. **对外 wire 序列化只在 `crates/app-server`**：21 个业务 crate 与 `crates/pagent` SDK 均零 HTTP 入站框架、零 `axum`/`schemars`、零对外 wire `Serialize`；HTTP `*Request` / `*Response` 私有写在 `crates/app-server/src/routes/<feature>.rs` 内，不建通用 `dto/` 汇总包；`ApiError` 通过穷举匹配映射领域错误（无 `_ =>`）。
+4. **虚拟工作区双宿主在上、21 个垂直切片在下**：根 `Cargo.toml` 为纯 virtual workspace（无根 `src/`）。顶层由 `crates/pagent`（包名 `pagent`：宿主配置、观测、唯一业务组合根与进程内 Rust SDK）与 `crates/app-server`（包名 `pagent-app-server`：唯一二进制 `pagent`、回环监听/单守护租约与横向 HTTP/SSE 协议边界，工作区依赖仅限 `pagent`）组成；下方 21 个纯垂直能力/领域 crate 零 `std::env::var*`、零 HTTP，平级能力 crate 在 `Cargo.toml` 物理零互引。
 
 ---
 
@@ -58,7 +58,7 @@
 
 ---
 
-## 4. 顶层宿主层与 22 个垂直业务模块拓扑索引
+## 4. 顶层宿主层与 21 个垂直业务模块拓扑索引
 
 ### 4.1 顶层宿主与协议入口 crate（`crates/pagent` 与 `crates/app-server`）
 
@@ -67,7 +67,7 @@
 | `pagent`（`crates/pagent`） | 仅 `pagent-app-server`（及外部嵌入式 Rust 调用方） | 全仓唯一 `std::env::var*` + `config.yaml` 宿主配置装载、`stderr` 观测、唯一业务组合根与进程内 Rust SDK（零 HTTP 入站框架） | [crates/pagent/README.md](crates/pagent/README.md) |
 | `pagent-app-server`（`crates/app-server`） | 无（唯一二进制 `pagent` 入口，工作区依赖仅限 `pagent`） | 本地回环 HTTP/SSE 服务端、wire DTO、`ApiError`、`server.lock` 与 `server.json` 单守护租约（零业务 crate 直依赖） | [crates/app-server/README.md](crates/app-server/README.md) |
 
-### 4.2 下层垂直划分模块集（22 个纯领域/能力 crate，零 `std::env::var*`、零 HTTP，生产与测试同准入）
+### 4.2 下层垂直划分模块集（21 个纯领域/能力 crate，零 `std::env::var*`、零 HTTP，生产与测试同准入）
 
 | Crate | 允许的直接依赖方 | 一句话定位 | 模块规范 |
 |---|---|---|---|
@@ -82,13 +82,12 @@
 | `tools-web` | 仅 `pagent` | SSRF 防护 Web 工具（`fetch_url` / `web_search`，DNS 预解析、手工重定向校验与 1 MiB 限流） | [crates/tools-web/README.md](crates/tools-web/README.md) |
 | `tools-browser` | 仅 `pagent` | 回环 CDP 浏览器工具（`browser_navigate` / `browser_snapshot` / `browser_click` / `browser_type`、域名白名单与原子 IIFE 校验） | [crates/tools-browser/README.md](crates/tools-browser/README.md) |
 | `tools-ask-user` | 仅 `pagent` | `ask_user` 结构化提问工具（严格校验单选/多选/自由文本不变式） | [crates/tools-ask-user/README.md](crates/tools-ask-user/README.md) |
-| `tools-todo` | 仅 `pagent` | `todo_write` / `todo_read` 工具（独占 `TodoStatus` 格式，从最后一次有效回合转录读取） | [crates/tools-todo/README.md](crates/tools-todo/README.md) |
 | `subagent` | 仅 `pagent` | 多智能体协作工具（`spawn_agent` / `send_message` / `wait_agent` / `list_agents` / `interrupt_agent`，经 `agent` 端口操作） | [crates/subagent/README.md](crates/subagent/README.md) |
 | `skill` | 仅 `pagent` | `SKILL.md` 全局/项目覆盖发现、frontmatter 解析与 `use_skill` 工具 | [crates/skill/README.md](crates/skill/README.md) |
 | `mcp` | 仅 `pagent` | MCP 单飞懒连接池、沙箱化 Stdio、SSRF 防护 HTTP 与 `manage_mcp`/`mcp_search`/`mcp_call` | [crates/mcp/README.md](crates/mcp/README.md) |
 | `transcription` | 仅 `pagent` | 音频格式校验、转写配置解析与按需取凭据，支持 OpenAI 兼容、DeepSeek 和 MiMo 转写协议 | [crates/transcription/README.md](crates/transcription/README.md) |
 | `scheduler` | 仅 `pagent` | 标准 5 段 UTC Cron（Vixie OR 语义）、持久化定时自动化任务管理与触发驱动 | [crates/scheduler/README.md](crates/scheduler/README.md) |
-| `session` | `context` / `checkpoint` / `tools-todo` / `subagent` / `scheduler` / `turn-loop` / `agent` / `pagent` | 顶层与子会话树 JSONL 转录、内容寻址媒体资产、UI 历史折叠与回合期旁路排他写句柄 | [crates/session/README.md](crates/session/README.md) |
+| `session` | `context` / `checkpoint` / `subagent` / `scheduler` / `turn-loop` / `agent` / `pagent` | 顶层与子会话树 JSONL 转录、内容寻址媒体资产、UI 历史折叠与回合期旁路排他写句柄 | [crates/session/README.md](crates/session/README.md) |
 | `llm` | `context` / `turn-loop` / `pagent` | 中立模型消息、内置 `models.json` 目录与模型选择、单名凭据加载及多协议 SSE 客户端 | [crates/llm/README.md](crates/llm/README.md) |
 | `context` | `turn-loop` / `agent` | 唯一 `TranscriptRecord ↔ ModelMessage` 投影翻译、旧回合微压缩与 Tier-2 摘要压缩 | [crates/context/README.md](crates/context/README.md) |
 | `turn-loop` | 仅 `agent` | 单回合 ReAct 主循环、项目规则装载与提示词和工具目录冻结、保序工具波次、统一审批调度与钩子 | [crates/turn-loop/README.md](crates/turn-loop/README.md) |

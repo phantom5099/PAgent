@@ -16,7 +16,6 @@ members = [
     "crates/tools-fs",
     "crates/tools-shell",
     "crates/tools-ask-user",
-    "crates/tools-todo",
     "crates/tools-web",
     "crates/tools-browser",
     "crates/skill",
@@ -55,7 +54,6 @@ checkpoint = { path = "crates/checkpoint" }
 tools-fs = { path = "crates/tools-fs" }
 tools-shell = { path = "crates/tools-shell" }
 tools-ask-user = { path = "crates/tools-ask-user" }
-tools-todo = { path = "crates/tools-todo" }
 tools-web = { path = "crates/tools-web" }
 tools-browser = { path = "crates/tools-browser" }
 skill = { path = "crates/skill" }

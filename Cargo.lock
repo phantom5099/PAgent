@@ -840,7 +840,6 @@ dependencies = [
  "tools-browser",
  "tools-fs",
  "tools-shell",
- "tools-todo",
  "tools-web",
  "tracing",
  "tracing-subscriber",
@@ -1628,17 +1627,6 @@ dependencies = [
  "tool",
  "tracing",
  "uuid",
-]
-
-[[package]]
-name = "tools-todo"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "session",
- "tokio",
- "tool",
 ]
 
 [[package]]

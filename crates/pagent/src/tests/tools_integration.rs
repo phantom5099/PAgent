@@ -21,8 +21,7 @@ use llm::{
 };
 use mcp::{McpConnectionState, McpScope};
 use session::{
-    CreateSessionInput, PermissionMode, SessionLocator, SessionStore, TurnId, UiTurnItemView,
-    WorkspacePath,
+    CreateSessionInput, PermissionMode, SessionLocator, SessionStore, UiTurnItemView, WorkspacePath,
 };
 use tempfile::tempdir;
 use tokio_util::sync::CancellationToken;
@@ -206,63 +205,6 @@ async fn use_skill_tool_executes_in_turn_for_project_and_missing_skills() {
     let outputs = collect_tool_outputs(&store, &locator);
     assert!(outputs.iter().any(|(_, o)| o.contains("# Deploy Steps")));
     assert!(outputs.iter().any(|(_, o)| o.contains("nonexistent")));
-    assembled.hub().shutdown_all().await;
-}
-
-#[tokio::test]
-async fn todo_tools_execute_across_turns_and_reflect_hub_context_rollback() {
-    let data = tempdir().unwrap();
-    let ws = tempdir().unwrap();
-    let model = ScriptedModel::new(vec![
-        tool_step(vec![(
-            "c1",
-            "todo_write",
-            r#"{"todos":[{"id":"1","content":"keep me","status":"in_progress"}]}"#,
-        )]),
-        text_step("turn 1 done"),
-        tool_step(vec![(
-            "c2",
-            "todo_write",
-            r#"{"todos":[{"id":"2","content":"rolled back","status":"pending"}]}"#,
-        )]),
-        text_step("turn 2 done"),
-        tool_step(vec![("c3", "todo_read", "{}")]),
-        text_step("turn 3 done"),
-    ]);
-    let assembled = build_assembled_for_tools(data.path(), model);
-    let store = SessionStore::new(data.path());
-    let locator = create_root_session(assembled.hub(), ws.path(), "todo-turn");
-
-    assert_eq!(
-        run_interactive_turn(assembled.hub(), &locator, "t1").await,
-        EndOutcome::Completed
-    );
-    assert_eq!(
-        run_interactive_turn(assembled.hub(), &locator, "t2").await,
-        EndOutcome::Completed
-    );
-    assembled
-        .hub()
-        .rollback_context(
-            &locator,
-            TurnId::parse(2).unwrap(),
-            "undo turn 2".to_owned(),
-        )
-        .await
-        .unwrap();
-    assert_eq!(
-        run_interactive_turn(assembled.hub(), &locator, "t3").await,
-        EndOutcome::Completed
-    );
-
-    let read_outputs: Vec<String> = collect_tool_outputs(&store, &locator)
-        .into_iter()
-        .filter(|(name, _)| name == "todo_read")
-        .map(|(_, out)| out)
-        .collect();
-    assert_eq!(read_outputs.len(), 1);
-    assert!(read_outputs[0].contains("keep me"));
-    assert!(!read_outputs[0].contains("rolled back"));
     assembled.hub().shutdown_all().await;
 }
 
